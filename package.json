@@ -1,0 +1,50 @@
+{
+  "name": "prompt-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prompt Monitoring MV3 extension to detect and anonymise emails in ChatGPT prompts.",
+  "type": "module",
+  "packageManager": "pnpm@10.24.0",
+  "scripts": {
+    "dev": "concurrently -n bg,content,injected -c green,cyan,magenta \"pnpm:watch:bg\" \"pnpm:watch:content\" \"pnpm:watch:injected\"",
+    "watch:bg": "vite build -c vite.bg.config.ts --watch",
+    "watch:content": "vite build -c vite.content.config.ts --watch",
+    "watch:injected": "vite build -c vite.injected.config.ts --watch",
+    "build:bg": "vite build -c vite.bg.config.ts",
+    "build:content": "vite build -c vite.content.config.ts",
+    "build:injected": "vite build -c vite.injected.config.ts",
+    "build": "pnpm build:bg && pnpm build:content && pnpm build:injected",
+    "test": "vitest",
+    "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write ."
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.276",
+    "@types/firefox-webext-browser": "^120.0.3",
+    "@types/node": "^18.12.1",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "@types/webextension-polyfill": "^0.12.4",
+    "@typescript-eslint/eslint-plugin": "^8.48.0",
+    "@typescript-eslint/parser": "^8.48.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.39.1",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "prettier": "^3.7.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  },
+  "dependencies": {
+    "@picocss/pico": "^2.0.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "webextension-polyfill": "^0.10.0"
+  }
+}

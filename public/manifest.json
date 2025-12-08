@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt Monitoring",
+  "version": "1.0.0",
+  "description": "Detect and anonymise emails in ChatGPT prompts.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://chat.openai.com/*",
+    "https://chatgpt.com/*",
+    "https://api.openai.com/*"
+  ],
+  "background": { "service_worker": "background/index.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://chat.openai.com/*", "https://chatgpt.com/*"],
+      "js": ["content/index.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["injected/mainWorld.js"],
+      "matches": ["https://chat.openai.com/*", "https://chatgpt.com/*"]
+    }
+  ],
+  "action": { "default_title": "Prompt Monitoring" }
+}

@@ -103,6 +103,7 @@ window.addEventListener('message', async (event: MessageEvent<PageBridgeMessage>
             pageUrl: payload.pageUrl ?? window.location.href,
             emailsCanonical,
             activeCount,
+            conversationId: payload.conversationId,
           },
         });
       }

@@ -11,6 +11,7 @@ export type ScanPayload = {
   url: string;
   timestamp: number;
   pageUrl: string;
+  conversationId?: string;
 };
 
 const processedScanIds = new Set<string>();
@@ -94,6 +95,7 @@ export type RecordHistoryPayload = {
   pageUrl: string;
   emailsCanonical: string[];
   activeCount: number;
+  conversationId?: string;
 };
 
 export async function handleRecordHistory(payload: RecordHistoryPayload) {
@@ -108,7 +110,7 @@ export async function handleRecordHistory(payload: RecordHistoryPayload) {
     emails: emailsCanonical,
     emailsCanonical,
     pageUrl,
-    context: { endpoint: url },
+    context: { endpoint: url, conversationId: payload.conversationId },
   };
   const entry: HistoryEntry = {
     ...event,

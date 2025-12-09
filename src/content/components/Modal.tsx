@@ -16,7 +16,7 @@ export function Modal() {
 
   useEffect(() => {
     if (decision.pending) {
-      setOpen(!dismissed);
+      setOpen(true);
       return;
     }
     if (!dismissed && issues.length > 0) setOpen(true);

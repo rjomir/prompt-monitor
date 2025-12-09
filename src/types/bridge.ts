@@ -7,7 +7,7 @@ export type PageBridgeMessage =
       __pm: true;
       type: typeof BRIDGE_MSG.SCAN_REQUEST;
       id: string;
-      payload: { body: string; url: string; timestamp: number };
+      payload: { body: string; url: string; timestamp: number; conversationId?: string };
     }
   | {
       __pm: true;

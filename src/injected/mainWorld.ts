@@ -16,7 +16,7 @@ import * as __regex__ from '../constants';
         __pm: true;
         type: typeof BRIDGE.SCAN_REQUEST;
         id: string;
-        payload: { body: string; url: string; timestamp: number };
+        payload: { body: string; url: string; timestamp: number; conversationId?: string };
       }
     | {
         __pm: true;
@@ -32,7 +32,11 @@ import * as __regex__ from '../constants';
     | { action: 'mask'; body: string; emailsCanonical: string[] }
     | { action: 'cancel'; emailsCanonical: string[] };
 
-  async function scanInServiceWorker(body: string, url: string): Promise<ScanDecision> {
+  async function scanInServiceWorker(
+    body: string,
+    url: string,
+    conversationId?: string,
+  ): Promise<ScanDecision> {
     return new Promise((resolve) => {
       const id = Math.random().toString(36).slice(2);
       function isScanResponseMessage(
@@ -75,7 +79,7 @@ import * as __regex__ from '../constants';
         __pm: true,
         type: BRIDGE.SCAN_REQUEST,
         id,
-        payload: { body, url, timestamp: Date.now() },
+        payload: { body, url, timestamp: Date.now(), conversationId },
       } as any;
       window.postMessage(msg, '*');
     });
@@ -105,6 +109,25 @@ import * as __regex__ from '../constants';
     if (regex.API_F_CONVERSATION_RE.test(path)) return true;
     if (regex.API_CONVERSATION_RE.test(path)) return true;
     return regex.API_CONVERSATION_CONTINUE_RE.test(path);
+  }
+
+  function extractConversationId(url: URL, bodyText: string): string | undefined {
+    try {
+      // Try from URL: /backend-api/conversation/{id}/continue
+      const m = url.pathname.match(/\/backend-api\/conversation\/([^/]+)\/continue\/?$/);
+      if (m && m[1]) return m[1];
+    } catch {
+      // ignore
+    }
+    try {
+      // Try parse JSON body for conversation_id or conversationId
+      const obj = JSON.parse(bodyText);
+      const cid = (obj && (obj.conversation_id || obj.conversationId)) as string | undefined;
+      if (typeof cid === 'string' && cid) return cid;
+    } catch {
+      // ignore non-JSON bodies
+    }
+    return undefined;
   }
 
   const origFetch = window.fetch.bind(window);
@@ -137,13 +160,20 @@ import * as __regex__ from '../constants';
       if (!bodyText) {
         return origFetch(input, init);
       }
-      const decision = await scanInServiceWorker(bodyText, req.url);
+      const conversationId = extractConversationId(url, bodyText);
+      const decision = await scanInServiceWorker(bodyText, req.url, conversationId);
       if (decision.action === 'cancel') {
         throw new DOMException('Aborted', 'AbortError');
       }
       const nextReq = new Request(req, { body: decision.body });
       return origFetch(nextReq);
     } catch (e) {
+      // If the user chose Cancel, we intentionally throw an AbortError above.
+      // Do NOT swallow it here; propagate so the original request is actually rejected.
+      // Only fall back to the original fetch for non-cancellation errors.
+      if ((e as any)?.name === 'AbortError') {
+        throw e;
+      }
       if (DEBUG) console.warn('[PM] fetch patch error', e);
       return origFetch(input, init);
     }

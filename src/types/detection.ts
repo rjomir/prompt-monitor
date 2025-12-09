@@ -20,6 +20,7 @@ export interface DetectionEvent {
   context: {
     endpoint: string;
     model?: string;
+    conversationId?: string;
   };
 }
 

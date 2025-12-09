@@ -223,6 +223,7 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+  margin-bottom: 0;
 }
 .pm-link:hover {
   color: #111827;
